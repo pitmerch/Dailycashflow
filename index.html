@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keuangan Saya</title>
+<meta name="theme-color" content="#0f0f1a">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #0f0f1a; color: #e0e0e0; padding: 20px; min-height: 100vh; color-scheme: dark; }
+  h1 { font-size: 22px; text-align: center; margin-bottom: 6px; color: #ffa500; }
+  .subtitle { text-align: center; font-size: 12px; color: #888; margin-bottom: 18px; }
+  .card { background: #1a1a2e; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .status { font-size: 14px; color: #888; margin-bottom: 10px; font-weight: bold; }
+  label { font-size: 13px; color: #aaa; display: block; margin-top: 8px; }
+  input, select, textarea { width: 100%; padding: 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #444; background: #0f0f1a; color: #fff; font-size: 15px; font-family: inherit; }
+  button { width: 100%; padding: 14px; margin: 6px 0; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  button:active { transform: scale(0.97); }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .summary-item { padding: 12px; border-radius: 8px; background: #141424; }
+  .summary-item .label { font-size: 10px; color: #888; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.3px; }
+  .summary-item .value { font-size: 16px; font-weight: bold; }
+  .summary-item.income .value { color: #4caf50; }
+  .summary-item.expense .value { color: #f44336; }
+  .summary-item.balance .value { color: #ffa500; }
+  .summary-item.savings .value { color: #2196f3; }
+  .summary-item.big { grid-column: span 2; }
+  .summary-item.big .value { font-size: 22px; }
+  .type-toggle { display: flex; gap: 6px; margin-bottom: 6px; }
+  .type-toggle button { padding: 12px; font-size: 14px; background: #141424; color: #888; }
+  .type-toggle button.active { background: #ffa500; color: #000; }
+  .btn-add { background: #6a1b9a; color: white; }
+  .btn-copy { background: #009688; color: white; }
+  .btn-del { background: #c62828; color: white; font-size: 13px; padding: 8px; }
+  .btn-deposit { background: #2196f3; color: white; font-size: 13px; padding: 8px; }
+  .btn-withdraw { background: #ff9800; color: #000; font-size: 13px; padding: 8px; }
+  .filter-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .filter-row button { padding: 8px; font-size: 13px; background: #141424; color: #888; margin: 0; }
+  .filter-row button.active { background: #ffa500; color: #000; }
+  .tx-item { background: #141424; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tx-item .tx-info { flex: 1; min-width: 0; }
+  .tx-item .tx-title { font-weight: bold; color: #fff; font-size: 14px; }
+  .tx-item .tx-meta { color: #888; font-size: 11px; margin-top: 2px; }
+  .tx-item .tx-amount { font-weight: bold; font-size: 14px; white-space: nowrap; }
+  .tx-item .tx-amount.income { color: #4caf50; }
+  .tx-item .tx-amount.expense { color: #f44336; }
+  .tx-item .tx-del { background: #c62828; color: white; padding: 6px 10px; font-size: 12px; border-radius: 6px; width: auto; margin: 0; }
+  .goal-item { background: #141424; border-radius: 8px; padding: 12px; margin-top: 10px; }
+  .goal-item .goal-name { font-weight: bold; color: #ffa500; font-size: 14px; }
+  .goal-item .goal-target { font-size: 12px; color: #888; margin: 4px 0; }
+  .goal-item .goal-progress { background: #0f0f1a; border-radius: 6px; height: 18px; overflow: hidden; margin: 6px 0; position: relative; }
+  .goal-item .goal-fill { background: linear-gradient(90deg, #2196f3, #4caf50); height: 100%; transition: width 0.3s; }
+  .goal-item .goal-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+  .goal-item .goal-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .goal-item .goal-actions button { width: auto; flex: 1; padding: 8px; font-size: 12px; margin: 0; min-width: 70px; }
+  .goal-item .goal-detail { font-size: 12px; color: #ccc; margin: 4px 0; }
+  .goal-item .goal-period { display: inline-block; background: #1a1a2e; color: #ffa500; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+  .goal-calc { background: #0f1f2f; border-radius: 6px; padding: 8px; margin: 6px 0; font-size: 12px; }
+  .goal-calc .gc-row { display: flex; justify-content: space-between; padding: 3px 0; }
+  .goal-calc .gc-label { color: #aaa; }
+  .goal-calc .gc-val { color: #4caf50; font-weight: bold; }
+  .goal-calc .gc-title { color: #2196f3; font-size: 11px; margin-bottom: 4px; font-weight: bold; }
+  .report-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 13px; }
+  .report-row .r-label { color: #aaa; }
+  .report-row .r-val { font-weight: bold; }
+  .report-row.income .r-val { color: #4caf50; }
+  .report-row.expense .r-val { color: #f44336; }
+  .report-row.total { border-top: 2px solid #444; border-bottom: none; font-weight: bold; font-size: 14px; margin-top: 4px; padding-top: 10px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 12px 20px; border-radius: 8px; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 999; }
+  .toast.show { opacity: 1; }
+  .empty-note { color: #888; font-size: 13px; padding: 10px 0; }
+  .clock-box { text-align: center; margin-bottom: 16px; }
+  .clock-time { font-size: 28px; font-weight: bold; color: #ffa500; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .clock-date { font-size: 13px; color: #aaa; margin-top: 2px; }
+  .clock-status { font-size: 10px; color: #666; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="clock-box">
+  <div class="clock-time" id="clockTime">--:--:--</div>
+  <div class="clock-date" id="clockDate">Memuat tanggal...</div>
+  <div class="clock-status" id="clockStatus">🔄 Sinkron waktu...</div>
+</div>
+
+<h1>💰 Keuangan Saya</h1>
+<div class="subtitle">Harian • Bulanan • Tahunan • Tabungan</div>
+
+<div class="card">
+  <div class="status">📅 Ringkasan Hari Ini</div>
+  <div class="summary-grid">
+    <div class="summary-item income">
+      <div class="label">Masuk Hari Ini</div>
+      <div class="value" id="sumDayIncome">Rp 0</div>
+    </div>
+    <div class="summary-item expense">
+      <div class="label">Keluar Hari Ini</div>
+      <div class="value" id="sumDayExpense">Rp 0</div>
+    </div>
+    <div class="summary-item balance big">
+      <div class="label">Saldo Hari Ini (Masuk − Keluar)</div>
+      <div class="value" id="sumDayBalance">Rp 0</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="status">📆 Ringkasan Bulan Ini</div>
+  <div class="summary-grid">
+    <div class="summary-item income">
+      <div class="label">Masuk Bulan Ini</div>
+      <div class="value" id="sumMonthIncome">Rp 0</div>
+    </div>
+    <div class="summary-item expense">
+      <div class="label">Keluar Bulan Ini</div>
+      <div class="value" id="sumMonthExpense">Rp 0</div>
+    </div>
+    <div class="summary-item balance">
+      <div class="label">Saldo Bulan Ini</div>
+      <div class="value" id="sumMonthBalance">Rp 0</div>
+    </div>
+    <div class="summary-item savings">
+      <div class="label">Total Tabungan</div>
+      <div class="value" id="sumSavings">Rp 0</div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="status">➕ Tambah Transaksi Harian</div>
+  <div class="type-toggle">
+    <button id="btnIncome" class="active" onclick="setType('income')">💵 Pemasukan</button>
+    <button id="btnExpense" onclick="setType('expense')">💸 Pengeluaran</button>
+  </div>
+  <label>Jumlah (Rp)</label>
+  <input type="number" id="inAmount" placeholder="0">
+  <label>Kategori</label>
+  <select id="inCategory"></select>
+  <label>Keterangan (opsional)</label>
+  <input type="text" id="inNote" placeholder="Misal: Fee hari ini">
+  <label>Tanggal</label>
+  <input type="date" id="inDate">
+  <button class="btn-add" onclick="tambahTransaksi()">➕ Simpan Transaksi</button>
+</div>
+
+<div class="card">
+  <div class="status">🎯 Target Tabungan (Harian / Mingguan / Bulanan / Tahunan)</div>
+  <label>Nama Target</label>
+  <input type="text" id="inGoalName" placeholder="Misal: Beli HP baru">
+  <label>Target (Rp)</label>
+  <input type="number" id="inGoalTarget" placeholder="0">
+  <label>Periode Target</label>
+  <select id="inGoalPeriod">
+    <option value="harian">📅 Harian</option>
+    <option value="mingguan">📆 Mingguan</option>
+    <option value="bulanan" selected>🗓 Bulanan</option>
+    <option value="tahunan">📈 Tahunan</option>
+  </select>
+  <label>Deadline (opsional)</label>
+  <input type="date" id="inGoalDeadline">
+  <button class="btn-add" onclick="tambahGoal()">➕ Tambah Target</button>
+  <div id="goalList">Belum ada target.</div>
+</div>
+
+<div class="card">
+  <div class="status">📜 Riwayat Transaksi</div>
+  <div class="filter-row">
+    <button id="fAll" class="active" onclick="setFilter('all')">Semua</button>
+    <button id="fIncome" onclick="setFilter('income')">Masuk</button>
+    <button id="fExpense" onclick="setFilter('expense')">Keluar</button>
+  </div>
+  <div id="txList">Belum ada transaksi.</div>
+</div>
+
+<div class="card">
+  <div class="status">📊 Laporan</div>
+  <label>Tipe Laporan</label>
+  <select id="inReportType" onchange="toggleReportInputs()">
+    <option value="bulanan">🗓 Bulanan</option>
+    <option value="tahunan">📈 Tahunan</option>
+  </select>
+  <div id="reportMonthBox">
+    <label>Pilih Bulan</label>
+    <input type="month" id="inMonth" onchange="renderReport()">
+  </div>
+  <div id="reportYearBox" style="display:none;">
+    <label>Pilih Tahun</label>
+    <input type="number" id="inYear" min="2020" max="2100" onchange="renderReport()">
+  </div>
+  <div id="reportContent" style="margin-top:10px;"></div>
+  <button class="btn-copy" onclick="copyReport()">📤 Copy Laporan</button>
+</div>
+
+<div class="card">
+  <div class="status">💾 Backup Data</div>
+  <button class="btn-copy" onclick="backupData()">📋 Copy Backup (JSON)</button>
+  <label>Atau tempel JSON di sini untuk restore:</label>
+  <textarea id="inRestore" placeholder="Tempel JSON backup di sini..."></textarea>
+  <button class="btn-add" onclick="restoreData()">📥 Restore</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+const TX_KEY = 'keuangan_transactions';
+const GOAL_KEY = 'keuangan_goals';
+const CAT = {
+  income: ['Fee Kurir', 'Gaji', 'Bonus', 'Lain-lain'],
+  expense: ['Makan', 'Transport', 'Bensin', 'Pulsa', 'Kos', 'Keluarga', 'Hiburan', 'Belanja', 'Lain-lain']
+};
+const PERIOD_LABEL = { harian: 'Harian', mingguan: 'Mingguan', bulanan: 'Bulanan', tahunan: 'Tahunan' };
+let currentType = 'income';
+let currentFilter = 'all';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+function fmt(n) { return 'Rp ' + (n || 0).toLocaleString('id-ID'); }
+function loadTx() { return JSON.parse(localStorage.getItem(TX_KEY) || '[]'); }
+function saveTx(list) { localStorage.setItem(TX_KEY, JSON.stringify(list)); }
+function loadGoals() { return JSON.parse(localStorage.getItem(GOAL_KEY) || '[]'); }
+function saveGoals(list) { localStorage.setItem(GOAL_KEY, JSON.stringify(list)); }
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast('Berhasil di-copy!'); } catch(e) { showToast('Gagal copy'); }
+  document.body.removeChild(ta);
+}
+function copyToClipboard(text, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text));
+  } else { fallbackCopy(text); }
+}
+function dateStr(d) { return d.toISOString().split('T')[0]; }
+
+function setType(t) {
+  currentType = t;
+  document.getElementById('btnIncome').classList.toggle('active', t === 'income');
+  document.getElementById('btnExpense').classList.toggle('active', t === 'expense');
+  renderCategoryOptions();
+}
+function renderCategoryOptions() {
+  const sel = document.getElementById('inCategory');
+  sel.innerHTML = CAT[currentType].map(c => `<option value="${c}">${c}</option>`).join('');
+}
+function setFilter(f) {
+  currentFilter = f;
+  document.getElementById('fAll').classList.toggle('active', f === 'all');
+  document.getElementById('fIncome').classList.toggle('active', f === 'income');
+  document.getElementById('fExpense').classList.toggle('active', f === 'expense');
+  renderTx();
+}
+
+function tambahTransaksi() {
+  const amount = parseFloat(document.getElementById('inAmount').value) || 0;
+  const category = document.getElementById('inCategory').value;
+  const note = document.getElementById('inNote').value.trim();
+  const date = document.getElementById('inDate').value;
+  if (amount <= 0) { showToast('Jumlah harus lebih dari 0'); return; }
+  if (!date) { showToast('Isi tanggal dulu'); return; }
+  const list = loadTx();
+  list.unshift({ id: Date.now(), type: currentType, amount, category, note, date });
+  saveTx(list);
+  document.getElementById('inAmount').value = '';
+  document.getElementById('inNote').value = '';
+  renderAll();
+  showToast((currentType === 'income' ? 'Pemasukan' : 'Pengeluaran') + ' disimpan!');
+}
+function hapusTx(id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  const list = loadTx().filter(t => t.id !== id);
+  saveTx(list);
+  renderAll();
+  showToast('Transaksi dihapus');
+}
+function renderTx() {
+  const list = loadTx();
+  const filtered = currentFilter === 'all' ? list : list.filter(t => t.type === currentFilter);
+  const el = document.getElementById('txList');
+  if (filtered.length === 0) { el.innerHTML = '<div class="empty-note">Belum ada transaksi.</div>'; return; }
+  el.innerHTML = filtered.map(t => `
+    <div class="tx-item">
+      <div class="tx-info">
+        <div class="tx-title">${t.category}${t.note ? ' — ' + t.note : ''}</div>
+        <div class="tx-meta">${new Date(t.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div>
+      </div>
+      <div class="tx-amount ${t.type}">${t.type === 'income' ? '+' : '-'} ${fmt(t.amount)}</div>
+      <button class="tx-del" onclick="hapusTx(${t.id})">🗑</button>
+    </div>
+  `).join('');
+}
+
+function renderSummary() {
+  const now = new Date();
+  const today = dateStr(now);
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const allTx = loadTx();
+  const dayTx = allTx.filter(t => t.date === today);
+  const dayIncome = dayTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const dayExpense = dayTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  document.getElementById('sumDayIncome').textContent = fmt(dayIncome);
+  document.getElementById('sumDayExpense').textContent = fmt(dayExpense);
+  document.getElementById('sumDayBalance').textContent = fmt(dayIncome - dayExpense);
+  const monthTx = allTx.filter(t => {
+    const d = new Date(t.date + 'T00:00:00');
+    return d.getFullYear() === y && d.getMonth() === m;
+  });
+  const monthIncome = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const monthExpense = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  document.getElementById('sumMonthIncome').textContent = fmt(monthIncome);
+  document.getElementById('sumMonthExpense').textContent = fmt(monthExpense);
+  document.getElementById('sumMonthBalance').textContent = fmt(monthIncome - monthExpense);
+  const savings = loadGoals().reduce((s, g) => s + (g.saved || 0), 0);
+  document.getElementById('sumSavings').textContent = fmt(savings);
+}
+
+function tambahGoal() {
+  const name = document.getElementById('inGoalName').value.trim();
+  const target = parseFloat(document.getElementById('inGoalTarget').value) || 0;
+  const period = document.getElementById('inGoalPeriod').value;
+  const deadline = document.getElementById('inGoalDeadline').value;
+  if (!name) { showToast('Nama target kosong'); return; }
+  if (target <= 0) { showToast('Target harus lebih dari 0'); return; }
+  const list = loadGoals();
+  list.unshift({ id: Date.now(), name, target, saved: 0, period, deadline });
+  saveGoals(list);
+  document.getElementById('inGoalName').value = '';
+  document.getElementById('inGoalTarget').value = '';
+  document.getElementById('inGoalDeadline').value = '';
+  renderGoals();
+  renderSummary();
+  showToast('Target ditambahkan!');
+}
+function renderGoals() {
+  const list = loadGoals();
+  const el = document.getElementById('goalList');
+  if (list.length === 0) { el.innerHTML = '<div class="empty-note">Belum ada target.</div>'; return; }
+  const today = new Date(); today.setHours(0,0,0,0);
+  el.innerHTML = list.map(g => {
+    const pct = g.target > 0 ? Math.min(100, (g.saved / g.target) * 100) : 0;
+    const sisa = Math.max(0, g.target - g.saved);
+    const deadlineText = g.deadline ? ' • Tenggat: ' + new Date(g.deadline + 'T00:00:00').toLocaleDateString('id-ID') : '';
+    const periodLabel = PERIOD_LABEL[g.period] || 'Bulanan';
+    let calcHtml = '';
+    if (g.deadline) {
+      const dl = new Date(g.deadline + 'T00:00:00');
+      const hari = Math.max(1, Math.ceil((dl - today) / (1000 * 60 * 60 * 24)));
+      const perHari = Math.ceil(sisa / hari);
+      const perMinggu = perHari * 7;
+      const perBulan = Math.ceil(sisa / Math.max(1, Math.ceil(hari / 30)));
+      calcHtml = `
+        <div class="goal-calc">
+          <div class="gc-title">📊 Harus nabung (sisa ${hari} hari lagi)</div>
+          <div class="gc-row"><span class="gc-label">Per hari</span><span class="gc-val">${fmt(perHari)}</span></div>
+          <div class="gc-row"><span class="gc-label">Per minggu</span><span class="gc-val">${fmt(perMinggu)}</span></div>
+          <div class="gc-row"><span class="gc-label">Per bulan</span><span class="gc-val">${fmt(perBulan)}</span></div>
+        </div>`;
+    } else {
+      const divisor = g.period === 'harian' ? 1 : g.period === 'mingguan' ? 7 : g.period === 'bulanan' ? 30 : 365;
+      const perHari = Math.ceil(sisa / divisor);
+      const perMinggu = perHari * 7;
+      const perBulan = perHari * 30;
+      calcHtml = `
+        <div class="goal-calc">
+          <div class="gc-title">📊 Target ${periodLabel} — harus nabung</div>
+          <div class="gc-row"><span class="gc-label">Per hari</span><span class="gc-val">${fmt(perHari)}</span></div>
+          <div class="gc-row"><span class="gc-label">Per minggu</span><span class="gc-val">${fmt(perMinggu)}</span></div>
+          <div class="gc-row"><span class="gc-label">Per bulan</span><span class="gc-val">${fmt(perBulan)}</span></div>
+        </div>`;
+    }
+    return `
+      <div class="goal-item">
+        <div class="goal-name">${g.name}<span class="goal-period">${periodLabel}</span></div>
+        <div class="goal-target">${fmt(g.saved)} / ${fmt(g.target)}${deadlineText}</div>
+        <div class="goal-progress">
+          <div class="goal-fill" style="width:${pct}%"></div>
+          <div class="goal-pct">${pct.toFixed(0)}%</div>
+        </div>
+        <div class="goal-detail">Sisa: ${fmt(sisa)}</div>
+        ${calcHtml}
+        <div class="goal-actions">
+          <button class="btn-deposit" onclick="depositGoal(${g.id})">➕ Setor</button>
+          <button class="btn-withdraw" onclick="withdrawGoal(${g.id})">➖ Tarik</button>
+          <button class="btn-del" onclick="hapusGoal(${g.id})">🗑 Hapus</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+function depositGoal(id) {
+  const input = prompt('Berapa yang mau disetor? (contoh: 50000)');
+  if (!input) return;
+  const amount = parseFloat(input.replace(/[^0-9]/g, ''));
+  if (!amount || amount <= 0) { showToast('Jumlah tidak valid'); return; }
+  const list = loadGoals();
+  const g = list.find(x => x.id === id);
+  if (!g) return;
+  g.saved = (g.saved || 0) + amount;
+  saveGoals(list);
+  renderGoals();
+  renderSummary();
+  showToast('Setor ' + fmt(amount) + ' berhasil!');
+}
+function withdrawGoal(id) {
+  const input = prompt('Berapa yang mau ditarik?');
+  if (!input) return;
+  const amount = parseFloat(input.replace(/[^0-9]/g, ''));
+  if (!amount || amount <= 0) { showToast('Jumlah tidak valid'); return; }
+  const list = loadGoals();
+  const g = list.find(x => x.id === id);
+  if (!g) return;
+  if ((g.saved || 0) < amount) { showToast('Saldo tabungan kurang'); return; }
+  g.saved = g.saved - amount;
+  saveGoals(list);
+  renderGoals();
+  renderSummary();
+  showToast('Tarik ' + fmt(amount) + ' berhasil');
+}
+function hapusGoal(id) {
+  if (!confirm('Hapus target tabungan ini?')) return;
+  const list = loadGoals().filter(g => g.id !== id);
+  saveGoals(list);
+  renderGoals();
+  renderSummary();
+  showToast('Target dihapus');
+}
+
+function toggleReportInputs() {
+  const type = document.getElementById('inReportType').value;
+  document.getElementById('reportMonthBox').style.display = type === 'bulanan' ? 'block' : 'none';
+  document.getElementById('reportYearBox').style.display = type === 'tahunan' ? 'block' : 'none';
+  renderReport();
+}
+function getReportTx() {
+  const type = document.getElementById('inReportType').value;
+  if (type === 'bulanan') {
+    const val = document.getElementById('inMonth').value;
+    if (!val) return null;
+    const [y, m] = val.split('-').map(Number);
+    return {
+      label: new Date(y, m - 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }),
+      txs: loadTx().filter(t => {
+        const d = new Date(t.date + 'T00:00:00');
+        return d.getFullYear() === y && d.getMonth() === m - 1;
+      })
+    };
+  } else {
+    const y = parseInt(document.getElementById('inYear').value);
+    if (!y) return null;
+    return {
+      label: 'Tahun ' + y,
+      txs: loadTx().filter(t => new Date(t.date + 'T00:00:00').getFullYear() === y)
+    };
+  }
+}
+function renderReport() {
+  const el = document.getElementById('reportContent');
+  const data = getReportTx();
+  if (!data) { el.innerHTML = '<div class="empty-note">Pilih periode dulu.</div>'; return; }
+  const txs = data.txs;
+  if (txs.length === 0) { el.innerHTML = '<div class="empty-note">Belum ada transaksi di periode ini.</div>'; return; }
+  const incomeByCat = {}, expenseByCat = {};
+  txs.forEach(t => {
+    if (t.type === 'income') incomeByCat[t.category] = (incomeByCat[t.category] || 0) + t.amount;
+    else expenseByCat[t.category] = (expenseByCat[t.category] || 0) + t.amount;
+  });
+  const totalIncome = Object.values(incomeByCat).reduce((s, v) => s + v, 0);
+  const totalExpense = Object.values(expenseByCat).reduce((s, v) => s + v, 0);
+  let html = `<div style="font-size:13px;color:#aaa;margin:8px 0 4px;">Periode: ${data.label}</div>`;
+  html += '<div style="font-size:13px;color:#aaa;margin:8px 0 4px;">💵 Pemasukan</div>';
+  Object.keys(incomeByCat).sort((a, b) => incomeByCat[b] - incomeByCat[a]).forEach(cat => {
+    html += `<div class="report-row income"><span class="r-label">${cat}</span><span class="r-val">${fmt(incomeByCat[cat])}</span></div>`;
+  });
+  html += `<div class="report-row total income"><span class="r-label">Total Pemasukan</span><span class="r-val">${fmt(totalIncome)}</span></div>`;
+  html += '<div style="font-size:13px;color:#aaa;margin:12px 0 4px;">💸 Pengeluaran</div>';
+  Object.keys(expenseByCat).sort((a, b) => expenseByCat[b] - expenseByCat[a]).forEach(cat => {
+    html += `<div class="report-row expense"><span class="r-label">${cat}</span><span class="r-val">${fmt(expenseByCat[cat])}</span></div>`;
+  });
+  html += `<div class="report-row total expense"><span class="r-label">Total Pengeluaran</span><span class="r-val">${fmt(totalExpense)}</span></div>`;
+  const balance = totalIncome - totalExpense;
+  html += `<div class="report-row total"><span class="r-label">Saldo</span><span class="r-val" style="color:${balance >= 0 ? '#4caf50' : '#f44336'}">${fmt(balance)}</span></div>`;
+  el.innerHTML = html;
+}
+function copyReport() {
+  const data = getReportTx();
+  if (!data) { showToast('Pilih periode dulu'); return; }
+  const txs = data.txs;
+  const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const text = `Laporan Keuangan\nPeriode: ${data.label}\n\nTotal Pemasukan: ${fmt(income)}\nTotal Pengeluaran: ${fmt(expense)}\nSaldo: ${fmt(income - expense)}\n\nJumlah Transaksi: ${txs.length}`;
+  copyToClipboard(text, 'Laporan di-copy!');
+}
+
+function backupData() {
+  const data = { tx: loadTx(), goals: loadGoals() };
+  copyToClipboard(JSON.stringify(data), 'Backup di-copy! Simpan di Notes/WA.');
+}
+function restoreData() {
+  const input = document.getElementById('inRestore').value.trim();
+  if (!input) { showToast('Tempel JSON dulu'); return; }
+  try {
+    const data = JSON.parse(input);
+    if (!Array.isArray(data.tx) || !Array.isArray(data.goals)) { showToast('Format salah'); return; }
+    if (!confirm('Ini akan menimpa semua data. Lanjut?')) return;
+    saveTx(data.tx);
+    saveGoals(data.goals);
+    document.getElementById('inRestore').value = '';
+    renderAll();
+    showToast('Data di-restore!');
+  } catch(e) { showToast('JSON tidak valid'); }
+}
+
+let clockOffset = 0;
+async function syncClock() {
+  const status = document.getElementById('clockStatus');
+  if (!status) return;
+  status.textContent = '🔄 Sinkron waktu...';
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    const r = await fetch('https://timeapi.io/api/Time/current/zone?timeZone=Asia/Jakarta', { signal: controller.signal });
+    clearTimeout(timeout);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    const serverTime = new Date(d.dateTime).getTime();
+    clockOffset = serverTime - Date.now();
+    status.textContent = '✅ Sinkron online (WIB)';
+  } catch(e) {
+    clockOffset = 0;
+    status.textContent = '⚠️ Pakai jam HP';
+  }
+}
+function updateClock() {
+  const timeEl = document.getElementById('clockTime');
+  const dateEl = document.getElementById('clockDate');
+  if (!timeEl || !dateEl) return;
+  const now = new Date(Date.now() + clockOffset);
+  timeEl.textContent =
+    String(now.getHours()).padStart(2, '0') + ':' +
+    String(now.getMinutes()).padStart(2, '0') + ':' +
+    String(now.getSeconds()).padStart(2, '0');
+  dateEl.textContent = now.toLocaleDateString('id-ID', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+}
+
+function renderAll() {
+  renderSummary();
+  renderTx();
+  renderGoals();
+  renderReport();
+}
+function init() {
+  document.getElementById('inDate').value = dateStr(new Date());
+  const now = new Date();
+  document.getElementById('inMonth').value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  document.getElementById('inYear').value = now.getFullYear();
+  renderCategoryOptions();
+  renderAll();
+  syncClock();
+  updateClock();
+  setInterval(updateClock, 1000);
+  setInterval(syncClock, 15 * 60 * 1000);
+}
+init();
+</script>
+</body>
+</html>
